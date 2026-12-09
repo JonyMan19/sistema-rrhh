@@ -2,7 +2,6 @@
 
 Aplicación web en **PHP + MySQL** para administrar empleados, áreas, asistencias, comisiones y nómina, con un panel de indicadores.
 
-> 📸 *Agrega aquí una captura del dashboard: `docs/dashboard.png`*
 
 ## Características
 

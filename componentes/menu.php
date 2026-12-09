@@ -53,6 +53,14 @@ $nombre_usuario = $_SESSION['nombre'] ?? $_SESSION['usuario'] ?? 'Admin';
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
       <span>Comisiones</span>
     </a>
+<<<<<<< HEAD
+=======
+
+    <a href="encuestas.php" class="sidebar-link <?= $pagina_actual === 'encuestas.php' ? 'active' : '' ?>">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M3 21v-5h5"></path></svg>
+      <span>Encuestas</span>
+    </a>
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
   </nav>
 
   <div class="sidebar-bottom">

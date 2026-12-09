@@ -2,7 +2,11 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/app.php';
+<<<<<<< HEAD
 require_login();
+=======
+require_admin();
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $accion = $_POST['accion'] ?? '';

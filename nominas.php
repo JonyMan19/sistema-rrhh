@@ -2,7 +2,11 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/app.php';
+<<<<<<< HEAD
 require_login();
+=======
+require_admin();
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion']) && $_POST['accion'] === 'generar_nomina') {
     $fecha_inicio = $_POST['fecha_inicio'] ?? '';
@@ -121,6 +125,7 @@ $subtitulo = 'Cálculo de sueldos, comisiones y deducciones semanales';
 
       <div class="section-card" style="margin-bottom: 24px;">
         <h3>Calcular o Actualizar Nómina Semanal</h3>
+<<<<<<< HEAD
         <form method="POST" style="margin-top: 15px;">
             <input type="hidden" name="accion" value="generar_nomina">
             <div style="display: flex; gap: 15px; align-items: flex-end; flex-wrap: wrap;">
@@ -131,6 +136,18 @@ $subtitulo = 'Cálculo de sueldos, comisiones y deducciones semanales';
                 <div style="display: flex; flex-direction: column; gap: 5px;">
                     <label>Fecha de Fin (Viernes)</label>
                     <input type="date" name="fecha_fin" required style="padding: 8px; border-radius: 6px; border: 1px solid #ccc;">
+=======
+        <form method="POST" class="payroll-form" style="margin-top: 15px;">
+            <input type="hidden" name="accion" value="generar_nomina">
+            <div class="payroll-form-row">
+                <div class="payroll-field">
+                    <label>Fecha de Inicio (Lunes)</label>
+                    <input type="date" name="fecha_inicio" required class="payroll-input">
+                </div>
+                <div class="payroll-field">
+                    <label>Fecha de Fin (Viernes)</label>
+                    <input type="date" name="fecha_fin" required class="payroll-input">
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
                 </div>
                 <button type="submit" class="btn btn-primary" style="height: 40px;">
                     Calcular Nómina de la Semana
@@ -168,9 +185,15 @@ $subtitulo = 'Cálculo de sueldos, comisiones y deducciones semanales';
                     <td style="text-align: center; color: orange;"><?= (int)$nom['retardos'] ?></td>
                     <td style="text-align: center; color: red;"><?= (int)$nom['faltas'] ?></td>
                     <td>$<?= number_format((float)$nom['salario_base_periodo'], 2) ?></td>
+<<<<<<< HEAD
                     <td style="color: green;">+$<?= number_format((float)$nom['total_comisiones'], 2) ?></td>
                     <td style="color: red;">-$<?= number_format((float)$nom['total_deducciones'], 2) ?></td>
                     <td style="background: #f1f5f9; font-size: 15px; color: #1e293b; font-weight: bold;">
+=======
+                    <td class="table-metric-positive">+$<?= number_format((float)$nom['total_comisiones'], 2) ?></td>
+                    <td class="table-metric-negative">-$<?= number_format((float)$nom['total_deducciones'], 2) ?></td>
+                    <td class="table-metric-total">
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
                         $<?= number_format((float)$nom['total_pagar'], 2) ?>
                     </td>
                   </tr>

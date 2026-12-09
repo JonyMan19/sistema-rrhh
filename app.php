@@ -787,6 +787,14 @@ function ensure_application_schema(): void
     ensure_schema_column('empleados', 'hora_salida_comida_programada', "TIME NOT NULL DEFAULT '14:00:00' AFTER hora_entrada_programada");
     ensure_schema_column('empleados', 'hora_regreso_comida_programada', "TIME NOT NULL DEFAULT '15:00:00' AFTER hora_salida_comida_programada");
     ensure_schema_column('empleados', 'hora_salida_programada', "TIME NOT NULL DEFAULT '18:00:00' AFTER hora_regreso_comida_programada");
+<<<<<<< HEAD
+=======
+    ensure_schema_column('empleados', 'nss', "VARCHAR(30) DEFAULT '' AFTER hora_salida_programada");
+    ensure_schema_column('empleados', 'rfc', "VARCHAR(20) DEFAULT '' AFTER nss");
+    ensure_schema_column('empleados', 'curp', "VARCHAR(20) DEFAULT '' AFTER rfc");
+    ensure_schema_column('empleados', 'contacto_emergencia', "VARCHAR(150) DEFAULT '' AFTER curp");
+    ensure_schema_column('empleados', 'salario_diario', "DECIMAL(10,2) NOT NULL DEFAULT 0.00 AFTER contacto_emergencia");
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
 
     ensure_schema_column('asistencias', 'hora_salida_comida', 'TIME NULL AFTER hora_entrada');
     ensure_schema_column('asistencias', 'hora_regreso_comida', 'TIME NULL AFTER hora_salida_comida');
@@ -809,6 +817,38 @@ function ensure_application_schema(): void
             'FOREIGN KEY (asistencia_id) REFERENCES asistencias(id_asistencia) ON DELETE CASCADE ON UPDATE CASCADE'
         );
     }
+<<<<<<< HEAD
+=======
+
+    ensure_schema_query(
+        'CREATE TABLE IF NOT EXISTS comisiones (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            empleado_id INT NOT NULL,
+            fecha DATE NOT NULL,
+            concepto VARCHAR(255) NOT NULL,
+            monto DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+            CONSTRAINT fk_comision_empleado FOREIGN KEY (empleado_id) REFERENCES empleados(id) ON DELETE CASCADE ON UPDATE CASCADE
+        )'
+    );
+
+    ensure_schema_query(
+        'CREATE TABLE IF NOT EXISTS nominas (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            empleado_id INT NOT NULL,
+            fecha_inicio DATE NOT NULL,
+            fecha_fin DATE NOT NULL,
+            dias_trabajados INT NOT NULL DEFAULT 0,
+            faltas INT NOT NULL DEFAULT 0,
+            retardos INT NOT NULL DEFAULT 0,
+            salario_base_periodo DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+            total_comisiones DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+            total_deducciones DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+            total_pagar DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+            CONSTRAINT fk_nomina_empleado FOREIGN KEY (empleado_id) REFERENCES empleados(id) ON DELETE CASCADE ON UPDATE CASCADE,
+            UNIQUE KEY uniq_nomina_periodo (empleado_id, fecha_inicio, fecha_fin)
+        )'
+    );
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
 }
 
 ensure_application_schema();
@@ -821,6 +861,20 @@ function require_login(): void
     }
 }
 
+<<<<<<< HEAD
+=======
+function require_admin() {
+    // Primero validamos que haya sesión iniciada
+    require_login();
+    
+    // Si el usuario no es Admin, lo pateamos a su portal de empleado
+    if (($_SESSION['rol'] ?? '') !== 'Admin') {
+        header('Location: portal_empleado.php');
+        exit();
+    }
+}
+
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
 function set_flash(string $type, string $message): void
 {
     $_SESSION['flash'] = [

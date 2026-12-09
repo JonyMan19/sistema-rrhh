@@ -2,7 +2,11 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/app.php';
+<<<<<<< HEAD
 require_login();
+=======
+require_admin();
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion']) && $_POST['accion'] === 'guardar_comision') {
     $empleado_id = (int)($_POST['empleado_id'] ?? 0);
@@ -70,6 +74,7 @@ $subtitulo = 'Gestión de bonos e ingresos extra para los empleados';
         <p>Asigna incentivos económicos o bonos a los empleados para sumarse en sus periodos de nómina.</p>
       </div>
 
+<<<<<<< HEAD
       <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 24px; align-items: start;">
         
         <div class="section-card">
@@ -80,6 +85,18 @@ $subtitulo = 'Gestión de bonos e ingresos extra para los empleados';
             <div style="display: flex; flex-direction: column; gap: 5px;">
                 <label>Seleccionar Empleado</label>
                 <select name="empleado_id" required style="padding: 8px; border-radius: 6px; border: 1px solid #ccc; background: white;">
+=======
+      <div class="commission-layout">
+        
+        <div class="section-card">
+          <h3>Asignar Nueva Comisión</h3>
+          <form method="POST" class="commission-form" style="margin-top: 15px;">
+            <input type="hidden" name="accion" value="guardar_comision">
+            
+            <div class="field-group">
+                <label>Seleccionar Empleado</label>
+                <select name="empleado_id" required>
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
                     <option value="">-- Selecciona un empleado --</option>
                     <?php foreach ($empleados_activos as $emp): ?>
                         <option value="<?= $emp['id'] ?>"><?= h($emp['nombre_completo']) ?></option>
@@ -87,6 +104,7 @@ $subtitulo = 'Gestión de bonos e ingresos extra para los empleados';
                 </select>
             </div>
 
+<<<<<<< HEAD
             <div style="display: flex; flex-direction: column; gap: 5px;">
                 <label>Fecha de la Comisión</label>
                 <input type="date" name="fecha" value="<?= date('Y-m-d') ?>" required style="padding: 8px; border-radius: 6px; border: 1px solid #ccc;">
@@ -100,6 +118,21 @@ $subtitulo = 'Gestión de bonos e ingresos extra para los empleados';
             <div style="display: flex; flex-direction: column; gap: 5px;">
                 <label>Monto ($)</label>
                 <input type="number" step="0.01" name="monto" placeholder="0.00" required style="padding: 8px; border-radius: 6px; border: 1px solid #ccc;">
+=======
+            <div class="field-group">
+                <label>Fecha de la Comisión</label>
+                <input type="date" name="fecha" value="<?= date('Y-m-d') ?>" required>
+            </div>
+
+            <div class="field-group">
+                <label>Concepto / Motivo</label>
+                <input type="text" name="concepto" placeholder="Ej. Bono de puntualidad, Metas logradas" required>
+            </div>
+
+            <div class="field-group">
+                <label>Monto ($)</label>
+                <input type="number" step="0.01" name="monto" placeholder="0.00" required>
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
             </div>
 
             <button type="submit" class="btn btn-primary" style="margin-top: 10px;">
@@ -132,7 +165,11 @@ $subtitulo = 'Gestión de bonos e ingresos extra para los empleados';
                       <td>
                         <a href="comisiones.php?eliminar=<?= $com['id'] ?>" 
                            onclick="return confirm('¿Seguro que deseas eliminar esta comisión? El cálculo de la nómina cambiará.');" 
+<<<<<<< HEAD
                            style="color: red; text-decoration: none; font-size: 13px;">
+=======
+                           class="commission-delete-link">
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
                            Eliminar
                         </a>
                       </td>

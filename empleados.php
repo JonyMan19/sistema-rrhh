@@ -2,7 +2,11 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/app.php';
+<<<<<<< HEAD
 require_login();
+=======
+require_admin(); // Candado de administrador activado
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
 
 $areas_formulario = query_all('SELECT id, nombre FROM areas ORDER BY nombre');
 $horario_default = default_employee_schedule();
@@ -50,20 +54,67 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ])) !== null) {
             set_flash('error', $scheduleError);
         } elseif ($id > 0) {
+<<<<<<< HEAD
+=======
+            // ACTUALIZACIÓN DEL EMPLEADO
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
             execute_query(
                 'UPDATE empleados SET nombre = ?, apellido = ?, puesto = ?, telefono = ?, email = ?, area_id = ?, activo = ?, hora_entrada_programada = ?, hora_salida_comida_programada = ?, hora_regreso_comida_programada = ?, hora_salida_programada = ?, nss = ?, rfc = ?, curp = ?, contacto_emergencia = ?, salario_diario = ? WHERE id = ?',
                 'sssssiisssssssssd',
                 [$nombre, $apellido, $puesto, $telefono, $email, $area_id, $activo, $hora_entrada_programada, $hora_salida_comida_programada, $hora_regreso_comida_programada, $hora_salida_programada, $nss, $rfc, $curp, $contacto_emergencia, $salario_diario, $id]
             );
             recalculate_employee_attendance_reports($id);
+<<<<<<< HEAD
             set_flash('success', 'Empleado actualizado correctamente.');
         } else {
+=======
+            
+            // --- NUEVO: LÓGICA DE SUBIDA DE ARCHIVOS ---
+            $tipos_documentos = ['archivo_curp' => 'CURP', 'archivo_rfc' => 'RFC'];
+            $directorio_subida = __DIR__ . '/uploads/expedientes/';
+            
+            // Crear carpeta si no existe
+            if (!file_exists($directorio_subida)) {
+                mkdir($directorio_subida, 0777, true);
+            }
+
+            foreach ($tipos_documentos as $input_name => $tipo_doc) {
+                if (isset($_FILES[$input_name]) && $_FILES[$input_name]['error'] === UPLOAD_ERR_OK) {
+                    $nombre_tmp = $_FILES[$input_name]['tmp_name'];
+                    $nombre_archivo_original = basename($_FILES[$input_name]['name']);
+                    
+                    // Generar un nombre único para que no se sobreescriban
+                    $extension = strtolower(pathinfo($nombre_archivo_original, PATHINFO_EXTENSION));
+                    $nombre_nuevo = $tipo_doc . '_' . $id . '_' . time() . '.' . $extension;
+                    $ruta_destino = $directorio_subida . $nombre_nuevo;
+                    $ruta_bd = 'uploads/expedientes/' . $nombre_nuevo;
+
+                    // Mover archivo y guardar en BD
+                    if (move_uploaded_file($nombre_tmp, $ruta_destino)) {
+                        execute_query(
+                            'INSERT INTO documentos_empleados (empleado_id, tipo_documento, nombre_archivo, ruta_archivo) VALUES (?, ?, ?, ?)',
+                            'isss',
+                            [$id, $tipo_doc, $nombre_archivo_original, $ruta_bd]
+                        );
+                    }
+                }
+            }
+            // -------------------------------------------
+
+            set_flash('success', 'Empleado y expedientes actualizados correctamente.');
+        } else {
+            // CREACIÓN DE NUEVO EMPLEADO
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
             execute_query(
                 'INSERT INTO empleados (nombre, apellido, puesto, telefono, email, area_id, activo, hora_entrada_programada, hora_salida_comida_programada, hora_regreso_comida_programada, hora_salida_programada, nss, rfc, curp, contacto_emergencia, salario_diario) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 'sssssiissssssssd',
                 [$nombre, $apellido, $puesto, $telefono, $email, $area_id, $activo, $hora_entrada_programada, $hora_salida_comida_programada, $hora_regreso_comida_programada, $hora_salida_programada, $nss, $rfc, $curp, $contacto_emergencia, $salario_diario]
             );
+<<<<<<< HEAD
             set_flash('success', 'Empleado creado correctamente.');
+=======
+            set_flash('success', 'Empleado creado correctamente. Ya puedes editarlo para subir sus documentos.');
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
         }
 
         header('Location: empleados.php');
@@ -84,6 +135,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $empleado_editando = null;
+<<<<<<< HEAD
 
 if (isset($_GET['editar']) && ctype_digit((string) $_GET['editar'])) {
     $empleado_editando = query_one(
@@ -91,10 +143,30 @@ if (isset($_GET['editar']) && ctype_digit((string) $_GET['editar'])) {
         'i',
         [(int) $_GET['editar']]
     );
+=======
+$documentos_empleado = []; // Variable para los archivos
+
+if (isset($_GET['editar']) && ctype_digit((string) $_GET['editar'])) {
+    $empleado_editando = query_one(
+        'SELECT id, nombre, apellido, puesto, telefono, email, area_id, activo, hora_entrada_programada, hora_salida_comida_programada, hora_regreso_comida_programada, hora_salida_programada, nss, rfc, curp, contacto_emergencia, salario_diario FROM empleados WHERE id = ?',
+        'i',
+        [(int) $_GET['editar']]
+    );
+
+    // Obtener los documentos de este empleado
+    if ($empleado_editando) {
+        $documentos_empleado = query_all(
+            'SELECT id, tipo_documento, nombre_archivo, ruta_archivo FROM documentos_empleados WHERE empleado_id = ? ORDER BY fecha_subida DESC',
+            'i',
+            [(int) $_GET['editar']]
+        );
+    }
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
 }
 
 $empleados = query_all(
     "SELECT
+<<<<<<< HEAD
         e.id,
         e.nombre,
         e.apellido,
@@ -109,6 +181,11 @@ $empleados = query_all(
         e.hora_salida_programada,
         s.estatus AS estatus_hoy,
         a.nombre AS area
+=======
+        e.id, e.nombre, e.apellido, e.puesto, e.telefono, e.email, e.activo, e.area_id,
+        e.hora_entrada_programada, e.hora_salida_comida_programada, e.hora_regreso_comida_programada, e.hora_salida_programada,
+        s.estatus AS estatus_hoy, a.nombre AS area
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
     FROM empleados e
     LEFT JOIN areas a ON a.id = e.area_id
     LEFT JOIN (
@@ -122,7 +199,11 @@ $empleados = query_all(
 );
 
 $titulo = 'Empleados';
+<<<<<<< HEAD
 $subtitulo = 'Gestion del personal';
+=======
+$subtitulo = 'Gestion del personal y Expediente Digital';
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -145,7 +226,11 @@ $subtitulo = 'Gestion del personal';
 
       <div class="page-title">
         <h1>Empleados</h1>
+<<<<<<< HEAD
         <p>Aqui se capturan los horarios de cada empleado: entrada, comida y salida, con comida personalizada de maximo 1 hora</p>
+=======
+        <p>Aquí se capturan los horarios y documentos personales (Expediente Digital)</p>
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
       </div>
 
       <div class="section-card">
@@ -168,11 +253,17 @@ $subtitulo = 'Gestion del personal';
                   <th>ID Empleado</th>
                   <th>Nombre</th>
                   <th>Puesto</th>
+<<<<<<< HEAD
                   <th>ID Area</th>
                   <th>Area</th>
                   <th>Horario</th>
                   <th>Telefono</th>
                   <th>Email</th>
+=======
+                  <th>Área</th>
+                  <th>Horario</th>
+                  <th>Teléfono</th>
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
                   <th>Estatus de Hoy</th>
                   <th>Acciones</th>
                 </tr>
@@ -183,11 +274,17 @@ $subtitulo = 'Gestion del personal';
                     <td><?= h(format_entity_id('EMP', $empleado['id'])) ?></td>
                     <td><?= h(trim($empleado['nombre'] . ' ' . $empleado['apellido'])) ?></td>
                     <td><?= h($empleado['puesto']) ?></td>
+<<<<<<< HEAD
                     <td><?= h(format_entity_id('ARE', $empleado['area_id'])) ?></td>
                     <td><?= h($empleado['area'] ?? 'Sin area') ?></td>
                     <td><?= h(format_schedule_label($empleado)) ?></td>
                     <td><?= h($empleado['telefono']) ?></td>
                     <td><?= h($empleado['email']) ?></td>
+=======
+                    <td><?= h($empleado['area'] ?? 'Sin área') ?></td>
+                    <td><?= h(format_schedule_label($empleado)) ?></td>
+                    <td><?= h($empleado['telefono']) ?></td>
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
                     <td><span class="badge <?= badge_class_for_employee_attendance((string) ($empleado['estatus_hoy'] ?? '')) ?>"><?= h(label_for_employee_attendance($empleado['estatus_hoy'] ?? null)) ?></span></td>
                     <td>
                       <div class="table-actions">
@@ -197,7 +294,11 @@ $subtitulo = 'Gestion del personal';
                         <form method="POST">
                           <input type="hidden" name="accion" value="eliminar">
                           <input type="hidden" name="id" value="<?= (int) $empleado['id'] ?>">
+<<<<<<< HEAD
                           <button type="submit" class="action-btn del" title="Eliminar" onclick="return confirm('Se eliminara este empleado. Deseas continuar?')">
+=======
+                          <button type="submit" class="action-btn del" title="Eliminar" onclick="return confirm('Se eliminará este empleado. ¿Deseas continuar?')">
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
                             <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
                           </button>
                         </form>
@@ -229,7 +330,11 @@ $subtitulo = 'Gestion del personal';
         <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
+<<<<<<< HEAD
     <form method="POST">
+=======
+    <form method="POST" enctype="multipart/form-data">
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
       <input type="hidden" name="accion" value="guardar">
       <input type="hidden" name="id" value="<?= (int) ($empleado_editando['id'] ?? 0) ?>">
       <div class="modal-body">
@@ -262,6 +367,7 @@ $subtitulo = 'Gestion del personal';
             <input type="text" id="telefono" name="telefono" value="<?= h($empleado_editando['telefono'] ?? '') ?>">
           </div>
           <div class="field-group">
+<<<<<<< HEAD
             <label>Estatus</label>
             <div class="field-static">El estatus del empleado ya no se captura manualmente. Se genera automaticamente desde sus registros de asistencia y el horario configurado aqui.</div>
           </div>
@@ -287,17 +393,65 @@ $subtitulo = 'Gestion del personal';
             <input type="text" id="curp" name="curp" value="<?= h($empleado_editando['curp'] ?? '') ?>">
           </div>
           <div class="field-group">
+=======
+            <label for="salario_diario">Salario Diario ($)</label>
+            <input type="number" step="0.01" id="salario_diario" name="salario_diario" value="<?= h($empleado_editando['salario_diario'] ?? '0.00') ?>" required>
+          </div>
+          
+          <input type="hidden" id="activo" name="activo" value="<?= (int) ($empleado_editando['activo'] ?? 1) ?>">
+          
+          <div class="field-group" style="grid-column:1/-1">
+            <label>Horarios del empleado</label>
+            <hr>
+          </div>
+          <div class="field-group">
+            <label for="hora_entrada_programada">Entrada</label>
+            <input type="time" id="hora_entrada_programada" name="hora_entrada_programada" value="<?= h(format_time_short($empleado_editando['hora_entrada_programada'] ?? $horario_default['hora_entrada_programada'])) ?>" required>
+          </div>
+          <div class="field-group">
+            <label for="hora_salida_comida_programada">Salida Comida</label>
+            <input type="time" id="hora_salida_comida_programada" name="hora_salida_comida_programada" value="<?= h(format_time_short($empleado_editando['hora_salida_comida_programada'] ?? $horario_default['hora_salida_comida_programada'])) ?>" required>
+          </div>
+          <div class="field-group">
+            <label for="hora_regreso_comida_programada">Regreso Comida</label>
+            <input type="time" id="hora_regreso_comida_programada" name="hora_regreso_comida_programada" value="<?= h(format_time_short($empleado_editando['hora_regreso_comida_programada'] ?? $horario_default['hora_regreso_comida_programada'])) ?>" required>
+          </div>
+          <div class="field-group">
+            <label for="hora_salida_programada">Salida</label>
+            <input type="time" id="hora_salida_programada" name="hora_salida_programada" value="<?= h(format_time_short($empleado_editando['hora_salida_programada'] ?? $horario_default['hora_salida_programada'])) ?>" required>
+          </div>
+
+          <div class="field-group" style="grid-column:1/-1">
+            <label>Expediente y Documentos Adicionales</label>
+            <hr>
+          </div>
+          <div class="field-group">
+            <label for="nss">Número de Seguro Social</label>
+            <input type="text" id="nss" name="nss" value="<?= h($empleado_editando['nss'] ?? '') ?>">
+          </div>
+          <div class="field-group">
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
             <label for="contacto_emergencia">Contacto de Emergencia</label>
             <input type="text" id="contacto_emergencia" name="contacto_emergencia" value="<?= h($empleado_editando['contacto_emergencia'] ?? '') ?>" placeholder="Nombre - Teléfono">
           </div>
           <div class="field-group">
+<<<<<<< HEAD
             <label for="salario_diario">Salario Diario ($)</label>
             <input type="number" step="0.01" id="salario_diario" name="salario_diario" value="<?= h($empleado_editando['salario_diario'] ?? '0.00') ?>" required>
+=======
+            <label for="curp">Clave CURP</label>
+            <input type="text" id="curp" name="curp" value="<?= h($empleado_editando['curp'] ?? '') ?>">
+          </div>
+          <div class="field-group">
+            <label for="rfc">Clave RFC</label>
+            <input type="text" id="rfc" name="rfc" value="<?= h($empleado_editando['rfc'] ?? '') ?>">
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
           </div>
           <div class="field-group" style="grid-column:1/-1">
             <label for="email">Email</label>
             <input type="email" id="email" name="email" value="<?= h($empleado_editando['email'] ?? '') ?>" placeholder="correo@jeseretiquetas.com">
           </div>
+<<<<<<< HEAD
           <div class="field-group">
             <label for="hora_entrada_programada">Entrada programada</label>
             <input type="time" id="hora_entrada_programada" name="hora_entrada_programada" value="<?= h(format_time_short($empleado_editando['hora_entrada_programada'] ?? $horario_default['hora_entrada_programada'])) ?>" required>
@@ -318,11 +472,59 @@ $subtitulo = 'Gestion del personal';
             <label>Regla de comida</label>
             <div class="field-static">Cada empleado puede tener un horario de comida distinto. La diferencia entre salida a comida y regreso no puede exceder 1 hora.</div>
           </div>
+=======
+
+          <div class="field-group" style="grid-column:1/-1">
+            <label>Expediente Digital (Archivos PDF / Imagen)</label>
+            <hr style="margin-top:5px; margin-bottom:15px;">
+          </div>
+
+          <?php if ($empleado_editando): ?>
+            <div class="field-group">
+              <label for="archivo_curp">Subir Archivo CURP</label>
+              <input type="file" id="archivo_curp" name="archivo_curp" accept=".pdf,image/*">
+            </div>
+            <div class="field-group">
+              <label for="archivo_rfc">Subir Archivo RFC</label>
+              <input type="file" id="archivo_rfc" name="archivo_rfc" accept=".pdf,image/*">
+            </div>
+
+            <?php if (!empty($documentos_empleado)): ?>
+              <div class="field-group" style="grid-column:1/-1">
+                <div class="field-static" style="background: #f8f9fa; padding: 15px; border-radius: 6px; border-left: 4px solid #3498db;">
+                  <strong style="display:block; margin-bottom:10px;">Documentos en el expediente:</strong>
+                  <ul style="margin: 0; padding-left: 20px;">
+                    <?php foreach ($documentos_empleado as $doc): ?>
+                      <li style="margin-bottom: 5px;">
+                        <strong><?= h($doc['tipo_documento']) ?>:</strong> 
+                        <a href="<?= h($doc['ruta_archivo']) ?>" target="_blank" style="color: #2980b9; text-decoration: none; font-weight: bold;">
+                          <?= h($doc['nombre_archivo']) ?>
+                        </a>
+                      </li>
+                    <?php endforeach; ?>
+                  </ul>
+                </div>
+              </div>
+            <?php endif; ?>
+
+          <?php else: ?>
+            <div class="field-group" style="grid-column:1/-1">
+              <div class="field-static" style="background:#fff3cd; color:#856404; padding:15px; border-radius: 6px; border-left: 4px solid #ffeeba;">
+                ⚠️ <strong>Nota importante:</strong> Para poder adjuntar archivos físicos, primero guarda la información básica del nuevo empleado. Después haz clic en su botón de "Editar" en la tabla y aparecerán los campos para subir documentos.
+              </div>
+            </div>
+          <?php endif; ?>
+
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
         </div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" onclick="document.getElementById('modal-emp').style.display='none'; clearEditParam();">Cancelar</button>
+<<<<<<< HEAD
         <button type="submit" class="btn btn-primary"><?= $empleado_editando ? 'Actualizar empleado' : 'Guardar empleado' ?></button>
+=======
+        <button type="submit" class="btn btn-primary"><?= $empleado_editando ? 'Actualizar y Guardar Archivos' : 'Guardar empleado' ?></button>
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
       </div>
     </form>
   </div>

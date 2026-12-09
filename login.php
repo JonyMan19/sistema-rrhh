@@ -3,8 +3,18 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/app.php';
 
+<<<<<<< HEAD
 if (isset($_SESSION['usuario'])) {
     header('Location: index.php');
+=======
+// 1. Modificamos la redirección si ya tiene la sesión iniciada
+if (isset($_SESSION['usuario'])) {
+    if (($_SESSION['rol'] ?? 'Admin') === 'Admin') {
+        header('Location: index.php');
+    } else {
+        header('Location: portal_empleado.php');
+    }
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
     exit();
 }
 
@@ -17,6 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($usuario === '' || $password === '') {
         $error = 'Completa usuario y contrasena.';
     } else {
+<<<<<<< HEAD
         $registro = query_one(
             'SELECT usuario, nombre, password FROM usuarios WHERE usuario = ? LIMIT 1',
             's',
@@ -29,6 +40,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['nombre'] = $registro['nombre'];
 
             header('Location: index.php');
+=======
+        // 2. Modificamos el query para traer id, rol y empleado_id
+        $registro = query_one(
+            'SELECT id, usuario, nombre, rol, empleado_id FROM usuarios WHERE usuario = ? AND password = ? LIMIT 1',
+            'ss',
+            [$usuario, $password]
+        );
+
+        if ($registro) {
+            // 3. Guardamos los nuevos datos en la sesión
+            $_SESSION['usuario_id'] = $registro['id'];
+            $_SESSION['usuario'] = $registro['usuario'];
+            $_SESSION['nombre'] = $registro['nombre'];
+            $_SESSION['rol'] = $registro['rol'];
+            $_SESSION['empleado_id'] = $registro['empleado_id'];
+
+            // 4. Redirigimos dependiendo del rol
+            if ($registro['rol'] === 'Admin') {
+                header('Location: index.php');
+            } else {
+                header('Location: portal_empleado.php');
+            }
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
             exit();
         }
 
@@ -97,4 +131,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 
 </body>
+<<<<<<< HEAD
 </html>
+=======
+</html>
+>>>>>>> 32fa7414372f1f1bcfef99fbbd6a61eec5d32663
